@@ -1,0 +1,137 @@
+import java.util.*;
+import java.util.stream.Collectors;
+
+
+class User {
+    private String name;
+    private int age;
+    private double weight;
+
+    public double getWeight() {
+    return weight;
+}
+
+
+    public User(String name, int age, double weight) {
+        this.name = name;
+        this.age = age;
+        this.weight = weight;
+    }
+
+    //toString(), equals(), hashCode()
+    @Override
+    public String toString() {
+        return "User: " + name + " [" + age + " y.o., " + weight + " kg]";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        User user = (User) o;
+        return age == user.age && Double.compare(user.weight, weight) == 0 && Objects.equals(name, user.name);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name, age, weight);
+    }
+}
+
+//abstract - Activity (Data Abstraction)
+abstract class Activity {
+    private String name;
+    private int duration; // минут
+
+    public Activity(String name, int duration) {
+        this.name = name;
+        this.duration = duration;
+    }
+
+    public String getName() { return name; }
+    public int getDuration() { return duration; }
+
+    //Polymorphism
+    public abstract double calculateIntensity(User user);
+
+    @Override
+    public String toString() {
+        return name + " (" + duration + " min)";
+    }
+}
+
+//Inheritance
+class WorkoutRoutine extends Activity {
+    private double caloriesBurned;
+
+    public WorkoutRoutine(String name, int duration, double caloriesBurned) {
+        super(name, duration);
+        this.caloriesBurned = caloriesBurned;
+    }
+
+    public double getCaloriesBurned() { return caloriesBurned; }
+
+    @Override
+    public double calculateIntensity(User user) {
+    return (caloriesBurned / user.getWeight()) / getDuration();
+}
+
+
+   @Override
+    public String toString() {
+     return super.toString()
+        + " | Energy: " + caloriesBurned + " kcal";
+}
+}
+
+//Filtering, Searching, Sorting
+class FitnessApp {
+    private static final double INTENSITY_THRESHOLD_PER_KG_MIN = 0.08;
+
+    private List<WorkoutRoutine> routines = new ArrayList<>(); // Data Pool
+
+    public void start() {
+        User user = new User("Bekzat", 18, 60.5);
+        
+        
+        routines.add(new WorkoutRoutine("Morning Run", 30, 250));
+        routines.add(new WorkoutRoutine("Gym Training", 60, 500));
+        routines.add(new WorkoutRoutine("Evening Walk", 45, 120));
+        routines.add(new WorkoutRoutine("Yoga Session", 20, 80));
+
+        System.out.println("=== FITNESS TRACKER SYSTEM ===");
+        System.out.println(user);
+
+        //Sorting
+        routines.sort(Comparator.comparingInt(WorkoutRoutine::getDuration));
+        System.out.println("\n--- Sorted by duration (Shortest first) ---");
+        for (WorkoutRoutine r : routines) System.out.println(r);
+
+        //Searching
+        String query = "Gym";
+        System.out.println("\n--- Search Results for '" + query + "' ---");
+        for (WorkoutRoutine r : routines) {
+            if (r.getName().toLowerCase().contains(query.toLowerCase())) System.out.println("Found: " + r);
+        }
+
+        //Filtering
+        System.out.println("\n--- High Intensity Workouts (> 200 kcal) ---");
+        List<WorkoutRoutine> intense = routines.stream()
+            .filter(r -> r.calculateIntensity(user) > INTENSITY_THRESHOLD)
+            .collect(Collectors.toList());
+        for (WorkoutRoutine r : intense) {
+    System.out.println(
+        r + " | Intensity: " +
+        String.format("%.3f", r.calculateIntensity(user))
+    );
+}
+    }
+}
+
+//Main.java
+public class Main {
+    public static void main(String[] args) {
+        FitnessApp app = new FitnessApp();
+        app.start();
+    }
+}
